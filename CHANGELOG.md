@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+
+- When the agent you are using does not have Omnia Tasks, the page now says so and tells you what to do. It used
+  to show "backend unavailable" and "No Todoist token".
+
 ## 0.2.0 (2026-12-29)
 
 First public version.

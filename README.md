@@ -57,6 +57,9 @@ is needed.
 Open **Omnia Tasks** from the left menu or the command palette. It needs Hermes
 1.0.3 or later; see [what has been tested](#what-has-been-tested).
 
+Each Hermes agent has its own copy and its own tasks. To use it with another agent, install it there too:
+`hermes -p <agent> plugins install AtlasOmnia/omnia-tasks-by-atlas-omnia --enable`.
+
 After updating from the command line, switch the plugin off and on once in Hermes Desktop so the running app
 loads the new version.
 

@@ -17,11 +17,11 @@ PROJECTS = [
     {"id": "work", "name": "WORK", "parent_id": None},
     {"id": "work-ops", "name": "Operations", "parent_id": "work"},
     {"id": "design", "name": "Design Team", "parent_id": None},
-    {"id": "house", "name": "house repair", "parent_id": None},
+    {"id": "shed", "name": "garden tools", "parent_id": None},
     {"id": "lv2", "name": "Launch V2", "parent_id": None},
-    {"id": "lv2-iu", "name": "Important - Urgent", "parent_id": "lv2"},
+    {"id": "lv2-iu", "name": "Soon - Later", "parent_id": "lv2"},
 ]
-SECTIONS = [{"id": "s1", "name": "Read ME", "project_id": "inbox"}]
+SECTIONS = [{"id": "s1", "name": "Notes", "project_id": "inbox"}]
 LABELS = [{"id": "l1", "name": "Web-Shop"}, {"id": "l2", "name": "legal"}, {"id": "l3", "name": "waiting"}]
 
 
@@ -72,7 +72,7 @@ def test_quick_add_full_syntax():
 
 
 def test_quick_add_section_and_new_label_and_no_false_dates():
-    p = parse_quick_add("Read the manual #Inbox /Read ME @newlabel", PROJECTS, LABELS, SECTIONS, today=TODAY)
+    p = parse_quick_add("Read the manual #Inbox /Notes @newlabel", PROJECTS, LABELS, SECTIONS, today=TODAY)
     assert p["section_id"] == "s1" and p["labels"] == ["newlabel"] and p["due"] is None
     assert p["content"] == "Read the manual"
     p = parse_quick_add("Buy 3 paint and sunscreen", PROJECTS, LABELS, today=TODAY)
@@ -85,7 +85,7 @@ ITEMS = [
     item("a", project_id="work", due=due("2026-10-18")),
     item("b", project_id="work-ops", due=due("2026-10-10"), priority=4),
     item("c", project_id="design", due=due("2026-10-20"), labels=["legal"]),
-    item("d", project_id="house", labels=["waiting"], due=due("2026-10-18")),
+    item("d", project_id="shed", labels=["waiting"], due=due("2026-10-18")),
     item("e", project_id="lv2-iu", due=due("2026-10-18"), labels=["Web-Shop"]),
     item("f", project_id="inbox"),
     item("g", project_id="work", due=due("2026-10-18"), checked=True),
@@ -99,13 +99,13 @@ def run(q):
     return [g["item_ids"] for g in res["groups"]], res["warnings"]
 
 
-def test_real_saved_filters():
+def test_saved_filter_queries():
     assert run("(TODAY | Overdue ) & ##WORK")[0] == [["a", "b"]]
     assert run("Priority 1")[0] == [["b"]]
     assert run("(next 3 days) & @legal")[0] == [["c"]]
     assert run("(today | overdue) &  !@waiting  & !#Design Team")[0] == [["a", "b", "e", "h"]]
-    assert run("#Launch V2/Important - Urgent")[0] == [["e"]]
-    assert run("#house | #house repair")[0] == [["d"]]
+    assert run("#Launch V2/Soon - Later")[0] == [["e"]]
+    assert run("#garden | #garden tools")[0] == [["d"]]
     assert run("(overdue | today) & @Web-Shop")[0] == [["e"]]
     assert run("no date")[0] == [["f"]]
     assert run("view all")[0] == [["a", "b", "c", "d", "e", "f", "h"]]

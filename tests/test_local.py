@@ -144,10 +144,10 @@ def test_api_fresh_install_is_local(client, tmp_path):
     st = client.get("/state").json()
     assert st["mode"] == "local" and st["configured"] is True and st["projects"][0]["name"] == "Inbox"
     assert client.post("/settings", json={"mode": "todoist"}).status_code == 412  # no API key
-    r = client.post("/quick", json={"text": "Call vendor tomorrow 3pm p1 @supplies"}).json()
+    r = client.post("/quick", json={"text": "Call vendor tomorrow 3pm p1 @phone"}).json()
     assert r["state"]["sync"]["pending"] == 0
     t = next(i for i in r["state"]["items"] if i["content"] == "Call vendor")
-    assert t["due"]["date"].endswith("T15:00:00") and t["priority"] == 4 and t["labels"] == ["supplies"]
+    assert t["due"]["date"].endswith("T15:00:00") and t["priority"] == 4 and t["labels"] == ["phone"]
     assert client.post("/commands", json={"commands": [{"type": "item_add", "args": {"content": "x", "due": {"string": "blorp"}}}]}).status_code == 422
     client.post("/commands", json={"commands": [{"type": "item_close", "args": {"id": t["id"]}}]})
     assert [i["content"] for i in client.get("/completed?days=7").json()["items"]] == ["Call vendor"]

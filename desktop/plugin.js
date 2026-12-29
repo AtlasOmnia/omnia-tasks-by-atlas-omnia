@@ -193,8 +193,12 @@ async function send(commands, { quiet } = {}) {
     return null
   }
 }
+// Hermes sends each request to the agent in use, and answers this when that agent does not have the plugin.
+const notOnThisAgent = (err) => /\b404\b.*"Plugin not found"/s.test(String(err?.message || err))
+const OFF_TITLE = "Omnia Tasks isn't switched on for this agent"
 // Host errors read `422: {"detail":"..."}`; show only the sentence.
 function errText(err) {
+  if (notOnThisAgent(err)) return `${OFF_TITLE}.`
   const raw = String(err?.message || err)
   const at = raw.indexOf('{')
   if (at >= 0) { try { const d = JSON.parse(raw.slice(at)).detail; if (typeof d === 'string' && d) return d } catch {} }
@@ -1607,8 +1611,8 @@ function SyncBadge({ state, onSync }) {
     style: { ...S.chip, border: 'none', gap: 6, padding: '3px 6px' } },
     h('span', { style: { width: 7, height: 7, borderRadius: 4, background: 'var(--ui-text-tertiary)', flex: 'none' } }), h('span', null, 'Local only'))
   const syncing = s.syncing
-  const color = s.online === false ? DUE_COLORS.overdue() : s.pending ? DUE_COLORS.tomorrow() : DUE_COLORS.today()
-  const text = !state?.configured ? 'No Todoist token' : syncing ? 'Syncing…' : s.online === false ? `Offline${s.pending ? ` · ${s.pending} queued` : ''}` : s.pending ? `${s.pending} pending` : s.last_sync ? 'Synced' : 'Not synced'
+  const color = !state ? 'var(--ui-text-tertiary)' : s.online === false ? DUE_COLORS.overdue() : s.pending ? DUE_COLORS.tomorrow() : DUE_COLORS.today()
+  const text = !state ? 'Not loaded' : !state.configured ? 'No Todoist token' : syncing ? 'Syncing…' : s.online === false ? `Offline${s.pending ? ` · ${s.pending} queued` : ''}` : s.pending ? `${s.pending} pending` : s.last_sync ? 'Synced' : 'Not synced'
   return h('button', { type: 'button', onClick: onSync, title: s.error || (s.last_sync ? `Last sync ${new Date(s.last_sync).toLocaleTimeString()}` : 'Sync now'),
     style: { ...S.chip, border: 'none', gap: 6, padding: '3px 6px' } },
     h('span', { style: { width: 7, height: 7, borderRadius: 4, background: color, flex: 'none' } }), h('span', null, text),
@@ -1764,7 +1768,9 @@ function AgentTasks({ ctx }) {
 
   let body
   if (!state && q.isLoading) body = h('div', { style: { ...S.muted, padding: 40 } }, 'Loading tasks…')
-  else if (q.error && !state) body = h(EmptyView, { title: 'Omnia Tasks backend unavailable', text: errText(q.error) })
+  else if (q.error && !state) body = notOnThisAgent(q.error)
+    ? h(EmptyView, { title: OFF_TITLE, text: 'Switch to an agent that has it, or add it to this one in Hermes under Capabilities → Plugins.' })
+    : h(EmptyView, { title: "Omnia Tasks can't load", text: errText(q.error) })
   else if (state && !state.configured && !state.sync?.has_synced) body = h('div', null,
     h(EmptyView, { title: 'Todoist sync needs a token', text: 'Add your Todoist API token in Hermes under Settings → Plugins → Omnia Tasks, or use Omnia Tasks without an account.' }),
     h('div', { style: { textAlign: 'center' } }, h('button', { type: 'button', style: primaryBtn(false), onClick: ui.openSettings }, 'Choose a mode…')))
