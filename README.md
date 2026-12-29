@@ -47,7 +47,7 @@ It follows your Hermes theme.
 ## Install
 
 ```sh
-hermes plugins install AtlasOmnia/omnia-tasks --enable
+hermes plugins install AtlasOmnia/omnia-tasks-by-atlas-omnia --enable
 ```
 
 Then turn on its page: in Hermes Desktop, press Cmd+K (Ctrl+K on Windows and Linux), type `omnia-tasks`, choose the

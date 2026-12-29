@@ -3,7 +3,7 @@ version: 0.2.0
 description: Omnia Tasks, by Atlas Omnia. A task manager page for Hermes Desktop. Local only by default, with optional two-way Todoist sync.
 author: Atlas Omnia
 license: Apache-2.0
-homepage: https://github.com/AtlasOmnia/omnia-tasks
+homepage: https://github.com/AtlasOmnia/omnia-tasks-by-atlas-omnia
 kind: standalone
 manifest_version: 1
 api_version: 1
