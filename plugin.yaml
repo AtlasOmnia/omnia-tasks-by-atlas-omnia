@@ -1,0 +1,23 @@
+name: omnia-tasks
+version: 0.2.0
+description: Omnia Tasks, by Atlas Omnia. A task manager page for Hermes Desktop. Local only by default, with optional two-way Todoist sync.
+author: Atlas Omnia
+license: Apache-2.0
+homepage: https://github.com/AtlasOmnia/omnia-tasks
+kind: standalone
+manifest_version: 1
+api_version: 1
+requires_hermes: ">=1.0.3"
+platforms:
+  - macos
+  - windows
+  - linux
+provides_tools: []
+provides_hooks: []
+config_schema:
+  todoist_token:
+    type: secret
+    env: TODOIST_API_KEY
+    required: false
+    label: Todoist API token
+    description: Only needed for Todoist sync. In Todoist, open Settings > Integrations > Developer to copy it. Saving a token does not start syncing.
